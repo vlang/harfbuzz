@@ -1,0 +1,52 @@
+# HarfBuzz for V
+
+HarfBuzz 15.1.0 with precompiled, optimized macOS OpenType/AAT/CoreText libraries.
+Graphite2, ICU, GLib and FreeType integration are disabled in these archives.
+Applications can still use FreeType separately for rasterization.
+
+Install with a VPM version supporting `vpm-binaries.json`:
+
+```sh
+v install https://github.com/vlang/harfbuzz@v15.1.0
+```
+
+```v
+import harfbuzz
+
+fn main() {
+	println(harfbuzz.version())
+	println(harfbuzz.shapers())
+}
+```
+
+The V bindings compile normally with your application, including `v -prod`.
+VPM downloads the matching static native archive from this repository's GitHub
+release and verifies the SHA256 pinned in `vpm-binaries.json`. Native archives
+are not V compiler objects and do not depend on V's internal ABI or GC mode.
+No C++ build, Meson, pkg-config or Homebrew HarfBuzz is needed on macOS.
+
+The macOS assets support Apple Silicon (`arm64`) and Intel (`amd64`), target
+macOS 11 or newer, and use Apple's Clang with `-O3 -DNDEBUG -fPIC`. They link
+only system frameworks and libc++. Linux and Windows use `pkg-config harfbuzz`
+and require the platform's HarfBuzz development package.
+
+`version()` reports the library version; `shapers()` lists its enabled backends.
+Applications with existing C ABI declarations can import the package for its
+headers and link flags with `import harfbuzz as _`.
+
+## Rebuilding release assets
+
+```sh
+v -b c -prod -memory-limit 10G run tools/build_release.vsh
+```
+
+The builder downloads upstream's checksum-pinned 15.1.0 source archive, generates
+the CoreText-only feature header, and produces both architectures in `dist/`.
+It updates the checked-in public headers and binary manifest. Review and commit
+these together before tagging a release. Upload the two `.a` files, `SHA256SUMS`
+and the `*-build.json` provenance files as release assets. Keep archives out of
+Git history and never replace the bytes of an existing release asset: issue a
+new version/tag and update the manifest instead.
+
+The upstream library and headers retain their original license in
+`LICENSE.harfbuzz`; the V bindings and build helper use `LICENSE`.

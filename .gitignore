@@ -1,0 +1,4 @@
+/.vpm-binaries/
+/dist/
+/*.c
+/tools/*.c
