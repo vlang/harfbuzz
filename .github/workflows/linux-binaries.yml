@@ -1,0 +1,35 @@
+name: Linux binaries
+on:
+  workflow_dispatch:
+  push:
+    branches: [linux-and-freetype]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      matrix:
+        # Ubuntu 22.04 keeps the archives linkable with older libstdc++ versions.
+        runner: [ubuntu-22.04, ubuntu-22.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: V
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y clang
+          git clone --depth 1 https://github.com/vlang/v "$RUNNER_TEMP/v"
+          make -C "$RUNNER_TEMP/v"
+      - name: Build
+        run: |
+          "$RUNNER_TEMP/v/v" -b c run tools/build_release.vsh
+          cat vpm-binaries.json
+          cat dist/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: harfbuzz-${{ matrix.runner }}
+          path: |
+            dist/harfbuzz-*-linux-*.a
+            dist/linux-*-build.json

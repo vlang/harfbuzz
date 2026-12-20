@@ -7,6 +7,11 @@ $if macos {
 	#flag -framework CoreGraphics
 	#flag -framework CoreText
 	#flag -lc++
+} $else $if linux {
+	#flag -I@VMODROOT/include/harfbuzz
+	#flag @VMODROOT/.vpm-binaries/libharfbuzz.a
+	#flag -lstdc++
+	#flag -lm
 } $else {
 	#pkgconfig harfbuzz
 }
